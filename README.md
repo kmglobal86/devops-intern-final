@@ -1,10 +1,10 @@
-# DevOps Intern Final Assessment
+﻿# DevOps Intern Final Assessment
 
 Candidate: Md Kawsar Mia
-Submission Date: 2026-12-19
+Submission Date: 2026-12-22
 Release Tag: v1.0.0
 
-CI Badge: https://github.com/kmglobal86/devops-intern-final/actions/workflows/ci.yml/badge.svg
+[![CI](https://github.com/kmglobal86/devops-intern-final/actions/workflows/ci.yml/badge.svg)](https://github.com/kmglobal86/devops-intern-final/actions/workflows/ci.yml)
 
 ## Architecture
 Source (GitHub) -> CI (GitHub Actions) -> Registry (GHCR) -> Orchestration (Nomad + Consul) -> Logging (Promtail -> Loki -> Grafana)
@@ -23,6 +23,10 @@ Source (GitHub) -> CI (GitHub Actions) -> Registry (GHCR) -> Orchestration (Noma
 5. docker build --build-arg BUILD_SHA=local -t devops-intern-final:local ./app
 6. docker run -d --name nginx-app -p 8080:8080 devops-intern-final:local
 7. ./scripts/healthcheck.sh http://localhost:8080/healthz
+
+## Verification & Screenshots
+- Container build, `Up (healthy)`, `/healthz` (`200 OK`), root status (`200`), and `docker images` output:
+  ![Healthcheck and Docker Verification](docs/screenshots/healthcheck-200.png)
 
 ## Task Summary
 - Task 1 (Git): feature/devops-pipeline -> PR -> main -> tag v1.0.0
