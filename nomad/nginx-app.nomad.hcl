@@ -1,4 +1,4 @@
-﻿variable "image_tag" {
+variable "image_tag" {
   type        = string
   description = "Docker image tag to deploy from GHCR"
   default     = "latest"
