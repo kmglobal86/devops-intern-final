@@ -50,6 +50,11 @@ Source (GitHub) -> CI (GitHub Actions) -> Registry (GHCR) -> Orchestration (Noma
 - CI ShellCheck version pin:
   .github/workflows/ci.yml:23: uses: ludeeus/action-shellcheck@2.0.0
 
+### Nomad Deployment Health & Immutability
+- **SHA-only image tags:** CI publishes `ghcr.io/<owner>/<repo>:<github.sha>` without `:latest` to enforce immutable deployments.
+- **Nomad deployment health check:** Verify `nomad job status nginx-app` shows `Status = running`, allocations in `running` state with `Healthy = true`, and matching Consul service health before promoting a release.
+- **Log verification doc:** Consolidated in `monitoring/loki_setup.md`.
+
 ## Task Summary
 - Task 1 (Git): feature/devops-pipeline -> PR -> main -> tag v1.0.0
 - Task 2 (Scripts): scripts/sysinfo.sh and scripts/healthcheck.sh

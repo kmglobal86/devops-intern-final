@@ -115,6 +115,4 @@ jobs:
         run: |
           IMAGE_LOWER=$(echo "${IMAGE_NAME}" | tr '[:upper:]' '[:lower:]')
           docker tag "devops-intern-final:${{ github.sha }}" "${IMAGE_LOWER}:${{ github.sha }}"
-          docker tag "devops-intern-final:${{ github.sha }}" "${IMAGE_LOWER}:latest"
           docker push "${IMAGE_LOWER}:${{ github.sha }}"
-          docker push "${IMAGE_LOWER}:latest"
