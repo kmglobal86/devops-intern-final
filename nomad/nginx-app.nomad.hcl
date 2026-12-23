@@ -1,7 +1,6 @@
 variable "image_tag" {
   type        = string
-  description = "Docker image tag to deploy from GHCR"
-  default     = "latest"
+  description = "Docker image tag (commit SHA) to deploy from GHCR"
 }
 
 job "nginx-app" {
@@ -55,9 +54,18 @@ job "nginx-app" {
     task "nginx" {
       driver = "docker"
 
+      env {
+        NOMAD_ALLOC_ID = "${NOMAD_ALLOC_ID}"
+        SERVICE_NAME   = "nginx-app"
+      }
+
       config {
         image = "ghcr.io/kmglobal86/devops-intern-final:${var.image_tag}"
         ports = ["http"]
+        labels = {
+          service        = "nginx-app"
+          nomad_alloc_id = "${NOMAD_ALLOC_ID}"
+        }
       }
 
       resources {
