@@ -55,13 +55,31 @@ Source (GitHub) -> CI (GitHub Actions) -> Registry (GHCR) -> Orchestration (Noma
 - **Nomad deployment health check:** Verify `nomad job status nginx-app` shows `Status = running`, allocations in `running` state with `Healthy = true`, and matching Consul service health before promoting a release.
 - **Log verification doc:** Consolidated in `monitoring/loki_setup.md`.
 
-## Task Summary
-- Task 1 (Git): feature/devops-pipeline -> PR -> main -> tag v1.0.0
-- Task 2 (Scripts): scripts/sysinfo.sh and scripts/healthcheck.sh
-- Task 3 (Container): non-root nginx:1.27-alpine on port 8080 with /healthz
-- Task 4 (CI/CD): lint, build, test, and GHCR publish in .github/workflows/ci.yml
-- Task 5 (Nomad): nomad/nginx-app.nomad.hcl with Consul HTTP check and rolling update
-- Task 6 (Loki): monitoring/docker-compose.yaml, configs, and loki_setup.md
+## Task Summary (Commands & Output)
+
+### Task 1: Git Workflow & Release Tag
+- Command: `git log -n 1 --decorate`
+- Output: `commit 751b341194f100a08b6336128ff5b6598dce45d6 (HEAD -> main, tag: v1.0.0, origin/main)`
+
+### Task 2: Shell Scripts (`sysinfo.sh` & `healthcheck.sh`)
+- Command: `./scripts/sysinfo.sh && ./scripts/healthcheck.sh http://localhost:8080/healthz`
+- Output: `User: kawsar, Hostname: DESKTOP-RIHSF5U, Kernel: 6.18.58.1-microsoft-standard-WSL2, /healthz -> 200 OK`
+
+### Task 3: Container (Non-root NGINX + 404 Handling)
+- Command: `grep -nE "location /|try_files" app/nginx.conf`
+- Output: `31: location /` / `32: try_files $uri $uri/ =404;` (`docs/screenshots/healthcheck-200.png`)
+
+### Task 4: CI/CD Pipeline (GitHub Actions)
+- Command: `grep -nE "action-shellcheck|github.sha" .github/workflows/ci.yml`
+- Output: `ludeeus/action-shellcheck@2.0.0`, SHA-only GHCR tag/push (`docs/screenshots/ci-green.png`)
+
+### Task 5: Nomad + Consul Deployment
+- Command: `nomad job validate && plan && run -check-index 152 && status nginx-app`
+- Output: `Job Modify Index: 152` (`docs/screenshots/consul-health-check.png`)
+
+### Task 6: Loki + Promtail + Grafana Logging
+- Command: `ls -la monitoring/` (LogQL: `{job="nginx-app"} |= "404"`)
+- Output: `docker-compose.yaml`, `loki-config.yaml`, `loki_setup.md`, `promtail-config.yaml` (`docs/screenshots/grafana-loki-404.png`)
 
 ## Troubleshooting
 1. Non-root NGINX PID/temp errors: moved paths to /tmp in app/nginx.conf.
